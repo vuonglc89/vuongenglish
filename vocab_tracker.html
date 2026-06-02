@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Từ Điển Học Tiếng Anh Hàng Ngày</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    color: #e0e0e0;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    color: #e2b96f;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #a0aec0;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+
+  /* --- Stats Bar --- */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 110px;
+  }
+  .stat-card .num { font-size: 1.8rem; font-weight: 700; color: #e2b96f; }
+  .stat-card .lbl { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* --- Tabs --- */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 9px 20px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #a0aec0;
+    cursor: pointer;
+    font-size: 0.87rem;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .tab-btn.active { background: #e2b96f; color: #1a1a2e; border-color: #e2b96f; font-weight: 600; }
+
+  /* --- Panels --- */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* --- Add Word Form --- */
+  .card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .card h2 { font-size: 1rem; color: #e2b96f; margin-bottom: 16px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #e0e0e0;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: #e2b96f;
+  }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-group select option { background: #1a1a2e; }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #e2b96f; color: #1a1a2e; }
+  .btn-primary:hover { background: #f0ca80; transform: translateY(-1px); }
+  .btn-danger { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .btn-danger:hover { background: rgba(239,68,68,0.35); }
+  .btn-sm { padding: 5px 14px; font-size: 0.78rem; }
+
+  /* --- Word List --- */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .search-bar input, .search-bar select {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: #e0e0e0;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .search-bar input { flex: 1; min-width: 160px; }
+  .search-bar input:focus, .search-bar select:focus { border-color: #e2b96f; }
+  .search-bar select option { background: #1a1a2e; }
+
+  .word-table { width: 100%; border-collapse: collapse; }
+  .word-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .word-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.88rem;
+    vertical-align: middle;
+  }
+  .word-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .word-en { font-weight: 700; color: #f0ca80; font-size: 1rem; }
+  .word-pron { color: #94a3b8; font-size: 0.78rem; font-style: italic; }
+  .word-vi { color: #cbd5e1; }
+  .word-type {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .type-noun { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+  .type-verb { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
+  .type-adj { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.3); }
+  .type-adv { background: rgba(236,72,153,0.2); color: #f9a8d4; border: 1px solid rgba(236,72,153,0.3); }
+  .type-phrase { background: rgba(20,184,166,0.2); color: #5eead4; border: 1px solid rgba(20,184,166,0.3); }
+
+  .mastery-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .mastery-0 { background: rgba(100,116,139,0.2); color: #94a3b8; border: 1px solid rgba(100,116,139,0.3); }
+  .mastery-1 { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .mastery-2 { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+  .mastery-3 { background: rgba(234,179,8,0.15); color: #facc15; border: 1px solid rgba(234,179,8,0.3); }
+  .mastery-4 { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+  .mastery-5 { background: rgba(99,102,241,0.2); color: #818cf8; border: 1px solid rgba(99,102,241,0.4); }
+
+  .mastery-label { display: none; }
+  @media(min-width: 700px) { .mastery-label { display: inline; } }
+
+  .example-text { color: #64748b; font-size: 0.8rem; font-style: italic; }
+
+  /* --- Flashcard --- */
+  .flashcard-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .flashcard-counter { color: #64748b; font-size: 0.85rem; }
+
+  .flashcard {
+    width: 100%;
+    max-width: 480px;
+    height: 260px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back {
+    position: absolute;
+    width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, rgba(226,185,111,0.15), rgba(226,185,111,0.05));
+    border-color: rgba(226,185,111,0.3);
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(99,102,241,0.05));
+    border-color: rgba(99,102,241,0.3);
+    transform: rotateY(180deg);
+  }
+  .fc-word { font-size: 2.2rem; font-weight: 800; color: #f0ca80; margin-bottom: 8px; }
+  .fc-pron { color: #94a3b8; font-size: 1rem; font-style: italic; margin-bottom: 12px; }
+  .fc-hint { color: #475569; font-size: 0.8rem; }
+  .fc-meaning { font-size: 1.3rem; font-weight: 600; color: #c7d2fe; margin-bottom: 10px; }
+  .fc-example { color: #64748b; font-style: italic; font-size: 0.85rem; line-height: 1.5; }
+  .fc-type-badge { margin-bottom: 12px; }
+
+  .fc-controls { display: flex; gap: 12px; }
+
+  /* --- Quiz --- */
+  .quiz-wrap { max-width: 520px; margin: 0 auto; }
+  .quiz-question { margin-bottom: 20px; }
+  .quiz-q-text {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #f0ca80;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .quiz-q-sub { text-align: center; color: #64748b; font-size: 0.85rem; margin-bottom: 20px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    transition: all 0.2s;
+    color: #cbd5e1;
+  }
+  .quiz-opt:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+  .quiz-opt.correct { background: rgba(34,197,94,0.2); border-color: #4ade80; color: #4ade80; }
+  .quiz-opt.wrong { background: rgba(239,68,68,0.2); border-color: #f87171; color: #f87171; }
+
+  .quiz-result {
+    text-align: center;
+    padding: 30px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .quiz-score { font-size: 3rem; font-weight: 800; color: #e2b96f; }
+  .quiz-score-lbl { color: #94a3b8; margin-top: 6px; }
+
+  /* Progress bar */
+  .progress-bar-wrap { background: rgba(255,255,255,0.08); border-radius: 8px; height: 8px; margin-bottom: 16px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #e2b96f, #f0ca80); border-radius: 8px; transition: width 0.4s; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 40px; color: #475569; }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #4ade80; color: #1a1a2e;
+    padding: 12px 20px; border-radius: 10px;
+    font-weight: 600; font-size: 0.88rem;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.5rem; }
+    .word-table { font-size: 0.8rem; }
+    .word-table th:nth-child(4), .word-table td:nth-child(4),
+    .word-table th:nth-child(5), .word-table td:nth-child(5) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>📚 Vocabulary Tracker</h1>
+<p class="subtitle">Học từ vựng tiếng Anh hàng ngày — Theo dõi &amp; ghi nhớ hiệu quả</p>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat-card"><div class="num" id="stat-total">0</div><div class="lbl">Tổng từ</div></div>
+  <div class="stat-card"><div class="num" id="stat-mastered">0</div><div class="lbl">Đã thuộc</div></div>
+  <div class="stat-card"><div class="num" id="stat-learning">0</div><div class="lbl">Đang học</div></div>
+  <div class="stat-card"><div class="num" id="stat-today">0</div><div class="lbl">Hôm nay</div></div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('list')">📋 Danh Sách</button>
+  <button class="tab-btn" onclick="switchTab('add')">➕ Thêm Từ</button>
+  <button class="tab-btn" onclick="switchTab('flash')">🃏 Flashcard</button>
+  <button class="tab-btn" onclick="switchTab('quiz')">🧠 Kiểm Tra</button>
+</div>
+
+<!-- ============ PANEL: LIST ============ -->
+<div id="panel-list" class="panel active">
+  <div class="card">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="🔍 Tìm từ..." oninput="renderList()">
+      <select id="filter-type" onchange="renderList()">
+        <option value="">Tất cả loại từ</option>
+        <option value="noun">Danh từ</option>
+        <option value="verb">Động từ</option>
+        <option value="adj">Tính từ</option>
+        <option value="adv">Trạng từ</option>
+        <option value="phrase">Cụm từ</option>
+      </select>
+      <select id="filter-mastery" onchange="renderList()">
+        <option value="">Tất cả mức độ</option>
+        <option value="0">Chưa học</option>
+        <option value="1">Mới bắt đầu</option>
+        <option value="2">Đang học</option>
+        <option value="3">Khá thuộc</option>
+        <option value="4">Gần thuộc</option>
+        <option value="5">Đã thuộc ✓</option>
+      </select>
+      <select id="filter-date" onchange="renderList()">
+        <option value="">Tất cả ngày</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="word-table">
+        <thead>
+          <tr>
+            <th>Từ tiếng Anh</th>
+            <th>Nghĩa tiếng Việt</th>
+            <th>Loại từ</th>
+            <th>Ví dụ & Ghi chú</th>
+            <th>Mức độ</th>
+            <th>Ngày thêm</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="word-tbody"></tbody>
+      </table>
+    </div>
+    <div id="list-empty" class="empty-state" style="display:none;">
+      <div class="emoji">📭</div>
+      <div>Chưa có từ nào. Hãy thêm từ mới!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL: ADD ============ -->
+<div id="panel-add" class="panel">
+  <div class="card">
+    <h2>➕ Thêm Từ Mới</h2>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Từ tiếng Anh *</label>
+        <input type="text" id="inp-word" placeholder="e.g. perseverance">
+      </div>
+      <div class="form-group">
+        <label>Phiên âm IPA</label>
+        <input type="text" id="inp-pron" placeholder="e.g. /ˌpɜːsɪˈvɪərəns/">
+      </div>
+      <div class="form-group">
+        <label>Loại từ</label>
+        <select id="inp-type">
+          <option value="noun">Danh từ (Noun)</option>
+          <option value="verb">Động từ (Verb)</option>
+          <option value="adj">Tính từ (Adjective)</option>
+          <option value="adv">Trạng từ (Adverb)</option>
+          <option value="phrase">Cụm từ (Phrase)</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Nghĩa tiếng Việt *</label>
+        <input type="text" id="inp-meaning" placeholder="e.g. sự kiên trì, sự bền bỉ">
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Câu ví dụ (tiếng Anh)</label>
+        <textarea id="inp-example" placeholder="e.g. Perseverance is the key to success."></textarea>
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Ghi chú thêm</label>
+        <textarea id="inp-notes" placeholder="Cách nhớ, từ đồng nghĩa, trái nghĩa..."></textarea>
+      </div>
+    </div>
+    <div style="margin-top: 16px; display:flex; gap:10px;">
+      <button class="btn btn-primary" onclick="addWord()">💾 Lưu từ mới</button>
+      <button class="btn" style="background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);" onclick="clearForm()">🗑 Xóa form</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL: FLASHCARD ============ -->
+<div id="panel-flash" class="panel">
+  <div class="card flashcard-wrap">
+    <h2 style="text-align:center;">🃏 Flashcard — Click thẻ để lật</h2>
+    <div class="flashcard-counter" id="fc-counter">—</div>
+
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div id="fc-front-type" class="fc-type-badge"></div>
+          <div class="fc-word" id="fc-word">—</div>
+          <div class="fc-pron" id="fc-pron"></div>
+          <div class="fc-hint">👆 Click để xem nghĩa</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="fc-meaning" id="fc-meaning">—</div>
+          <div class="fc-example" id="fc-example"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn btn-primary" onclick="prevCard()">◀ Trước</button>
+      <button class="btn btn-primary" onclick="nextCard()">Tiếp ▶</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-sm" style="background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);" onclick="markMastery(1)">📈 Tăng mức độ</button>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);" onclick="markMastery(-1)">📉 Giảm mức độ</button>
+    </div>
+    <div id="fc-empty" class="empty-state" style="display:none;">
+      <div class="emoji">🃏</div><div>Chưa có từ nào để luyện tập!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PANEL: QUIZ ============ -->
+<div id="panel-quiz" class="panel">
+  <div class="card quiz-wrap">
+    <h2 style="text-align:center; margin-bottom:16px;">🧠 Kiểm Tra Từ Vựng</h2>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+
+<div id="toast">✓ Đã lưu!</div>
+
+<script>
+// ======= DATA =======
+const MASTERY_LABELS = ['Chưa học','Mới bắt đầu','Đang học','Khá thuộc','Gần thuộc','Đã thuộc ✓'];
+const TYPE_LABELS = { noun:'Noun', verb:'Verb', adj:'Adj', adv:'Adv', phrase:'Phrase' };
+
+let words = JSON.parse(localStorage.getItem('vocab_words') || '[]');
+
+// Seed 5 example words if empty
+if (words.length === 0) {
+  const today = new Date().toISOString().slice(0,10);
+  words = [
+    {
+      id: 1,
+      word: 'Perseverance',
+      pron: '/ˌpɜːsɪˈvɪərəns/',
+      type: 'noun',
+      meaning: 'sự kiên trì, sự bền bỉ không bỏ cuộc',
+      example: 'Perseverance is the key to success in language learning.',
+      notes: 'Gốc Latin: perseverare = tiếp tục kiên định',
+      mastery: 3,
+      date: today
+    },
+    {
+      id: 2,
+      word: 'Eloquent',
+      pron: '/ˈeləkwənt/',
+      type: 'adj',
+      meaning: 'hùng hồn, có tài ăn nói, diễn đạt lưu loát',
+      example: 'She gave an eloquent speech that moved the entire audience.',
+      notes: 'Danh từ: eloquence | Trạng từ: eloquently',
+      mastery: 2,
+      date: today
+    },
+    {
+      id: 3,
+      word: 'Mitigate',
+      pron: '/ˈmɪtɪɡeɪt/',
+      type: 'verb',
+      meaning: 'giảm nhẹ, làm dịu bớt (hậu quả, rủi ro)',
+      example: 'We must mitigate the risks before launching the product.',
+      notes: 'Hay dùng trong văn bản chuyên nghiệp: "mitigate risks/damage"',
+      mastery: 1,
+      date: today
+    },
+    {
+      id: 4,
+      word: 'Remarkably',
+      pron: '/rɪˈmɑːkəbli/',
+      type: 'adv',
+      meaning: 'một cách đáng chú ý, đáng ngạc nhiên',
+      example: 'He remarkably recovered from the injury in just two weeks.',
+      notes: 'Tính từ gốc: remarkable = đáng chú ý',
+      mastery: 4,
+      date: today
+    },
+    {
+      id: 5,
+      word: 'Break a leg',
+      pron: '/breɪk ə leɡ/',
+      type: 'phrase',
+      meaning: 'chúc may mắn (thành ngữ dùng trong biểu diễn/thi cử)',
+      example: '"Break a leg!" his friends shouted before the final exam.',
+      notes: 'Không dùng nghĩa đen — chỉ dùng để chúc may mắn',
+      mastery: 5,
+      date: today
+    }
+  ];
+  saveWords();
+}
+
+// Bổ sung từ logistics nếu chưa có
+(function addLogisticsWords() {
+  const today = new Date().toISOString().slice(0,10);
+  const logisticsWords = [
+    {
+      word: 'Freight',
+      pron: '/freɪt/',
+      type: 'noun',
+      meaning: 'hàng hóa vận chuyển; cước phí vận chuyển',
+      example: 'The freight was shipped by sea to reduce transportation costs.',
+      notes: 'Freight forwarder = công ty giao nhận vận tải | Air freight = vận chuyển hàng không | Sea freight = vận chuyển đường biển',
+      mastery: 0
+    },
+    {
+      word: 'Customs Clearance',
+      pron: '/ˈkʌstəmz ˈklɪərəns/',
+      type: 'phrase',
+      meaning: 'thông quan hải quan — quá trình kiểm tra và giải phóng hàng qua hải quan',
+      example: 'The shipment was delayed due to customs clearance procedures.',
+      notes: 'Clearance documents: commercial invoice, packing list, B/L, C/O',
+      mastery: 0
+    },
+    {
+      word: 'Bill of Lading',
+      pron: '/bɪl əv ˈleɪdɪŋ/',
+      type: 'phrase',
+      meaning: 'vận đơn đường biển — chứng từ vận tải quan trọng nhất trong xuất nhập khẩu',
+      example: 'The bank required the original bill of lading before releasing payment.',
+      notes: 'Viết tắt: B/L | Master B/L (MBL) do hãng tàu cấp | House B/L (HBL) do forwarder cấp',
+      mastery: 0
+    },
+    {
+      word: 'Incoterms',
+      pron: '/ˈɪŋkəʊtɜːmz/',
+      type: 'noun',
+      meaning: 'điều khoản thương mại quốc tế — quy định trách nhiệm giao hàng, rủi ro và chi phí giữa người mua và bán',
+      example: 'Under FOB Incoterms, the seller is responsible until the goods are on board the vessel.',
+      notes: 'Các điều khoản phổ biến: FOB, CIF, EXW, DDP | Incoterms 2020 là phiên bản mới nhất',
+      mastery: 0
+    },
+    {
+      word: 'Lead Time',
+      pron: '/liːd taɪm/',
+      type: 'noun',
+      meaning: 'thời gian từ lúc đặt hàng đến khi nhận được hàng; thời gian sản xuất/giao hàng',
+      example: 'Our supplier has a lead time of 45 days, so we need to plan orders in advance.',
+      notes: 'Production lead time = thời gian sản xuất | Delivery lead time = thời gian giao hàng',
+      mastery: 0
+    }
+  ];
+
+  logisticsWords.forEach(lw => {
+    const exists = words.some(w => w.word.toLowerCase() === lw.word.toLowerCase());
+    if (!exists) {
+      words.push({ id: Date.now() + Math.random(), date: today, ...lw });
+    }
+  });
+  saveWords();
+}());
+
+function saveWords() {
+  localStorage.setItem('vocab_words', JSON.stringify(words));
+  updateStats();
+}
+
+function updateStats() {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('stat-total').textContent = words.length;
+  document.getElementById('stat-mastered').textContent = words.filter(w => w.mastery === 5).length;
+  document.getElementById('stat-learning').textContent = words.filter(w => w.mastery > 0 && w.mastery < 5).length;
+  document.getElementById('stat-today').textContent = words.filter(w => w.date === today).length;
+}
+
+// ======= TABS =======
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'flash') initFlashcard();
+  if (name === 'quiz') initQuiz();
+}
+
+// ======= LIST =======
+function getTypeClass(t) { return 'type-' + t; }
+function getMasteryClass(m) { return 'mastery-' + m; }
+
+function populateDateFilter() {
+  const sel = document.getElementById('filter-date');
+  const current = sel.value;
+  const dates = [...new Set(words.map(w => w.date))].sort((a,b) => b.localeCompare(a));
+  sel.innerHTML = '<option value="">Tất cả ngày</option>' +
+    dates.map(d => `<option value="${d}" ${d===current?'selected':''}>${formatDate(d)}</option>`).join('');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+
+function renderList() {
+  populateDateFilter();
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const fType = document.getElementById('filter-type').value;
+  const fMastery = document.getElementById('filter-mastery').value;
+  const fDate = document.getElementById('filter-date').value;
+
+  let filtered = words.filter(w => {
+    const matchSearch = !search ||
+      w.word.toLowerCase().includes(search) ||
+      w.meaning.toLowerCase().includes(search) ||
+      (w.notes || '').toLowerCase().includes(search);
+    const matchType = !fType || w.type === fType;
+    const matchMastery = fMastery === '' || w.mastery == fMastery;
+    const matchDate = !fDate || w.date === fDate;
+    return matchSearch && matchType && matchMastery && matchDate;
+  });
+
+  const tbody = document.getElementById('word-tbody');
+  const empty = document.getElementById('list-empty');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(w => `
+    <tr>
+      <td>
+        <div class="word-en">${w.word}</div>
+        <div class="word-pron">${w.pron || ''}</div>
+      </td>
+      <td><span class="word-vi">${w.meaning}</span></td>
+      <td><span class="word-type ${getTypeClass(w.type)}">${TYPE_LABELS[w.type]}</span></td>
+      <td>
+        ${w.example ? `<span class="example-text">💬 ${w.example.substring(0,70)}${w.example.length>70?'…':''}</span>` : ''}
+        ${w.notes ? `<div style="margin-top:4px;color:#7c8fa6;font-size:0.76rem;">📝 ${w.notes}</div>` : ''}
+        ${!w.example && !w.notes ? '<span style="color:#475569">—</span>' : ''}
+      </td>
+      <td>
+        <span class="mastery-badge ${getMasteryClass(w.mastery)}" onclick="cycleMastery(${w.id})" title="Click để thay đổi">
+          ${'★'.repeat(w.mastery) + '☆'.repeat(5-w.mastery)}
+          <span class="mastery-label">&nbsp;${MASTERY_LABELS[w.mastery]}</span>
+        </span>
+      </td>
+      <td style="color:#475569;font-size:0.78rem;">${formatDate(w.date)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteWord(${w.id})">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+function cycleMastery(id) {
+  const w = words.find(x => x.id === id);
+  if (w) { w.mastery = (w.mastery + 1) % 6; saveWords(); renderList(); showToast('Cập nhật mức độ!'); }
+}
+
+function deleteWord(id) {
+  if (!confirm('Xóa từ này?')) return;
+  words = words.filter(x => x.id !== id);
+  saveWords(); renderList();
+  showToast('Đã xóa!');
+}
+
+// ======= ADD =======
+function addWord() {
+  const word = document.getElementById('inp-word').value.trim();
+  const meaning = document.getElementById('inp-meaning').value.trim();
+  if (!word || !meaning) { alert('Vui lòng nhập từ và nghĩa!'); return; }
+
+  const newWord = {
+    id: Date.now(),
+    word: word,
+    pron: document.getElementById('inp-pron').value.trim(),
+    type: document.getElementById('inp-type').value,
+    meaning: meaning,
+    example: document.getElementById('inp-example').value.trim(),
+    notes: document.getElementById('inp-notes').value.trim(),
+    mastery: 0,
+    date: new Date().toISOString().slice(0,10)
+  };
+  words.push(newWord);
+  saveWords();
+  clearForm();
+  showToast('✓ Đã thêm từ mới!');
+}
+
+function clearForm() {
+  ['inp-word','inp-pron','inp-meaning','inp-example','inp-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('inp-type').value = 'noun';
+}
+
+// ======= FLASHCARD =======
+let fcIndex = 0;
+let fcFlipped = false;
+
+function initFlashcard() {
+  fcIndex = 0;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const card = document.getElementById('flashcard');
+  const empty = document.getElementById('fc-empty');
+  if (words.length === 0) {
+    card.style.display = 'none';
+    empty.style.display = 'block';
+    document.getElementById('fc-counter').textContent = '';
+    return;
+  }
+  card.style.display = 'block';
+  empty.style.display = 'none';
+  card.classList.remove('flipped');
+  fcFlipped = false;
+  const w = words[fcIndex];
+  document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${words.length}`;
+  document.getElementById('fc-word').textContent = w.word;
+  document.getElementById('fc-pron').textContent = w.pron || '';
+  document.getElementById('fc-front-type').innerHTML = `<span class="word-type ${getTypeClass(w.type)}">${TYPE_LABELS[w.type]}</span>`;
+  document.getElementById('fc-meaning').textContent = w.meaning;
+  document.getElementById('fc-example').textContent = w.example || '';
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  fcFlipped = !fcFlipped;
+  card.classList.toggle('flipped', fcFlipped);
+}
+
+function nextCard() {
+  if (words.length === 0) return;
+  fcIndex = (fcIndex + 1) % words.length;
+  renderFlashcard();
+}
+
+function prevCard() {
+  if (words.length === 0) return;
+  fcIndex = (fcIndex - 1 + words.length) % words.length;
+  renderFlashcard();
+}
+
+function markMastery(delta) {
+  if (words.length === 0) return;
+  const w = words[fcIndex];
+  w.mastery = Math.max(0, Math.min(5, w.mastery + delta));
+  saveWords();
+  showToast(delta > 0 ? '📈 Tăng mức độ!' : '📉 Giảm mức độ');
+  document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${words.length}`;
+}
+
+// ======= QUIZ =======
+let quizWords = [];
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function initQuiz() {
+  if (words.length < 4) {
+    document.getElementById('quiz-area').innerHTML = `
+      <div class="empty-state"><div class="emoji">📝</div>
+      <div>Cần ít nhất 4 từ để bắt đầu kiểm tra.<br>Hãy thêm thêm từ trước!</div></div>`;
+    return;
+  }
+  quizWords = shuffle([...words]).slice(0, Math.min(10, words.length));
+  quizIdx = 0; quizScore = 0; quizAnswered = false;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const progress = document.getElementById('quiz-progress');
+  if (quizIdx >= quizWords.length) {
+    progress.style.width = '100%';
+    document.getElementById('quiz-area').innerHTML = `
+      <div class="quiz-result">
+        <div class="quiz-score">${quizScore}/${quizWords.length}</div>
+        <div class="quiz-score-lbl">Điểm của bạn — ${Math.round(quizScore/quizWords.length*100)}%</div>
+        <br>
+        <button class="btn btn-primary" onclick="initQuiz()">🔄 Thử lại</button>
+      </div>`;
+    return;
+  }
+
+  progress.style.width = (quizIdx / quizWords.length * 100) + '%';
+  const current = quizWords[quizIdx];
+
+  // 4 options: correct + 3 random wrong
+  const others = words.filter(w => w.id !== current.id);
+  const wrongs = shuffle(others).slice(0,3).map(w => w.meaning);
+  const options = shuffle([current.meaning, ...wrongs]);
+
+  quizAnswered = false;
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="quiz-question">
+      <div class="quiz-q-text">${current.word}</div>
+      <div class="quiz-q-sub">${current.pron || ''} &nbsp;·&nbsp; Câu ${quizIdx+1}/${quizWords.length}</div>
+      <div class="quiz-options">
+        ${options.map(opt => `
+          <div class="quiz-opt" onclick="answerQuiz(this, '${escStr(opt)}', '${escStr(current.meaning)}')">
+            ${opt}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function answerQuiz(el, chosen, correct) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => {
+    if (o.textContent.trim() === correct) o.classList.add('correct');
+  });
+  if (chosen === correct) {
+    el.classList.add('correct'); quizScore++;
+  } else {
+    el.classList.add('wrong');
+  }
+  setTimeout(() => { quizIdx++; renderQuiz(); }, 1200);
+}
+
+function escStr(s) { return s.replace(/'/g,"&#39;").replace(/"/g,'&quot;'); }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ======= TOAST =======
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ======= INIT =======
+updateStats();
+renderList();
+</script>
+</body>
+</html>
